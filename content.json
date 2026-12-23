@@ -33,7 +33,7 @@
         "linkedin": "",
         "footer": "Wildpixel, Maldives",
         "contact_button2": "Send by email",
-        "site_url": "",
+        "site_url": "https://wildpixelmv-cloud.github.io/wildpixel/",
         "services_image": "lagoon-1.jpg",
         "services_mock": "Your island, online"
     },
@@ -48,7 +48,8 @@
             "id": "s2",
             "title": "Cinematic video",
             "text": "Short films, documentaries and brand videos.",
-            "look": "video"
+            "look": "social",
+            "image": "20261223-7ae0c223302d.jpg"
         },
         {
             "id": "s3",
@@ -183,6 +184,10 @@
         "turquoise-4.jpg": [
             919,
             689
+        ],
+        "20261223-7ae0c223302d.jpg": [
+            2000,
+            1333
         ]
     }
 }
