@@ -1,0 +1,198 @@
+{
+    "text": {
+        "site_name": "Wildpixel",
+        "logo": "logo.png",
+        "accent": "#ccff00",
+        "seo_title": "Wildpixel | Photo, video, drone and websites in the Maldives",
+        "seo_text": "Wildpixel makes photos, video, drone footage and websites for guesthouses, resorts, travel brands and lifestyle businesses.",
+        "nav_work": "Projects",
+        "nav_services": "Services",
+        "nav_about": "About",
+        "nav_contact": "Let’s talk",
+        "hero_title": "Capturing the soul of the islands",
+        "hero_text": "Photos, video, drone shoots and websites for guesthouses, resorts and travel brands.",
+        "hero_button": "See our projects",
+        "hero_image": "hero.jpg",
+        "hero_video": "",
+        "work_title": "Projects",
+        "work_text": "",
+        "work_all": "All projects",
+        "services_title": "What we do",
+        "about_title": "Born from the ocean",
+        "about_text": "WildPixel was born from a passion for the ocean, island life, and the art of visual storytelling.\n\nWe are a creative agency specializing in ocean-inspired photography, cinematic videography, and high-end content production for guesthouses, resorts, travel brands, and lifestyle businesses.",
+        "about_image": "lagoon-3.jpg",
+        "clients_title": "Brands we work with",
+        "contact_title": "Tell us what you need",
+        "contact_text": "Tell us about your project and your dates, then send it by WhatsApp or email.",
+        "contact_button": "Send on WhatsApp",
+        "email": "wildpixel.mv@gmail.com",
+        "phone": "+960 9339904",
+        "instagram": "https://www.instagram.com/wildpixel.mv/",
+        "facebook": "",
+        "tiktok": "",
+        "linkedin": "",
+        "footer": "Wildpixel, Maldives",
+        "contact_button2": "Send by email",
+        "site_url": ""
+    },
+    "services": [
+        {
+            "id": "s1",
+            "title": "Commercial photography",
+            "text": "Photos for campaigns, product launches and editorial features.",
+            "image": "turquoise-3.jpg"
+        },
+        {
+            "id": "s2",
+            "title": "Cinematic video",
+            "text": "Short films, documentaries and brand videos.",
+            "image": "service-video.jpg"
+        },
+        {
+            "id": "s3",
+            "title": "Aerial drone shoots",
+            "text": "4K drone video and photography.",
+            "image": "lagoon-4.jpg"
+        },
+        {
+            "id": "s4",
+            "title": "Digital management",
+            "text": "Social media planning, content and audience engagement.",
+            "image": "service-digital.jpg"
+        },
+        {
+            "id": "s5",
+            "title": "Website building and hosting",
+            "text": "We design and build your website, then host it and keep it online.",
+            "image": "service-web.jpg"
+        }
+    ],
+    "clients": [
+        {
+            "id": "c1",
+            "title": "Geythere",
+            "image": "client-geythere.png",
+            "url": ""
+        },
+        {
+            "id": "c2",
+            "title": "Aqua Cube",
+            "image": "client-aqua-cube.png",
+            "url": ""
+        },
+        {
+            "id": "c3",
+            "title": "My House Maldives",
+            "image": "client-my-house.png",
+            "url": ""
+        },
+        {
+            "id": "c4",
+            "title": "Goidhoo Excursions and Tours",
+            "image": "client-goidhoo.png",
+            "url": ""
+        }
+    ],
+    "projects": [
+        {
+            "id": "p1",
+            "slug": "island-waters-and-hidden-lagoons",
+            "title": "Island Waters and Hidden Lagoons",
+            "category": "Drone photography",
+            "text": "An aerial study of a lush island and its dark central lagoon, framed by the surrounding landscape. The images reveal a quieter side of tropical travel, where deep water and dense greenery create a striking contrast.",
+            "cover": "lagoon-1.jpg",
+            "photos": [
+                "lagoon-2.jpg",
+                "lagoon-3.jpg",
+                "lagoon-4.jpg"
+            ],
+            "video": "",
+            "hidden": false
+        },
+        {
+            "id": "p2",
+            "slug": "turquoise-shorelines",
+            "title": "Turquoise Shorelines",
+            "category": "Drone photography",
+            "text": "A celebration of bright coastal water, pale sand, and the small moments that bring a beach to life. A lone walker and beachgoers seen from above offer contrasting perspectives on the same serene shoreline.",
+            "cover": "turquoise-2.jpg",
+            "photos": [
+                "turquoise-1.jpg",
+                "turquoise-3.jpg",
+                "turquoise-4.jpg"
+            ],
+            "video": "",
+            "hidden": false
+        }
+    ],
+    "sizes": {
+        "client-aqua-cube.png": [
+            242,
+            262
+        ],
+        "client-geythere.png": [
+            358,
+            302
+        ],
+        "client-goidhoo.png": [
+            356,
+            302
+        ],
+        "client-my-house.png": [
+            216,
+            302
+        ],
+        "hero.jpg": [
+            1808,
+            1026
+        ],
+        "lagoon-1.jpg": [
+            919,
+            951
+        ],
+        "lagoon-2.jpg": [
+            919,
+            689
+        ],
+        "lagoon-3.jpg": [
+            919,
+            689
+        ],
+        "lagoon-4.jpg": [
+            919,
+            689
+        ],
+        "logo.png": [
+            391,
+            200
+        ],
+        "service-digital.jpg": [
+            420,
+            315
+        ],
+        "service-video.jpg": [
+            547,
+            410
+        ],
+        "service-web.jpg": [
+            420,
+            315
+        ],
+        "turquoise-1.jpg": [
+            919,
+            951
+        ],
+        "turquoise-2.jpg": [
+            919,
+            689
+        ],
+        "turquoise-3.jpg": [
+            919,
+            689
+        ],
+        "turquoise-4.jpg": [
+            919,
+            689
+        ]
+    }
+}
