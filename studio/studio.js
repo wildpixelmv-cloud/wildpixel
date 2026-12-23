@@ -1,5 +1,5 @@
 /* The private studio. It changes content.json, photos and pages in your GitHub project.
-   Nobody can change anything without your GitHub key. */
+   Nobody can change anything without your ID and password, or your GitHub key. */
 const { h, small, webUrl, embed } = Render;
 const app = document.getElementById('app');
 const copy = x => JSON.parse(JSON.stringify(x));
@@ -15,10 +15,10 @@ const FIELDS = {
   'Menu and footer': [['nav_work', 'Projects link'], ['nav_services', 'Services link'], ['nav_about', 'About link'], ['nav_contact', 'Contact button'], ['footer', 'Footer']],
   'Brand and Google': [['site_name', 'Business name'], ['logo', 'Logo', 'logo', 'A PNG with a see-through background.'], ['accent', 'Main colour', 'color'], ['seo_title', 'Title in Google'], ['seo_text', 'Description in Google', 'long'], ['site_url', 'Website address', 'url', 'For example https://www.yourdomain.com. Used for link previews on WhatsApp and Facebook.']],
 };
-const TABS = { projects: 'Projects', text: 'Text and photos', services: 'Services', clients: 'Clients' };
+const TABS = { projects: 'Projects', text: 'Text and photos', services: 'Services', clients: 'Clients', account: 'Login' };
 const ONE = { projects: 'project', services: 'service', clients: 'client' };
 
-const S = { key: '', repo: '', branch: '', head: '', c: null, base: '', files: new Map(), busy: false, note: null };
+const S = { login: null, useKey: false, key: '', repo: '', branch: '', head: '', c: null, base: '', files: new Map(), busy: false, note: null };
 const mem = { get(s, k) { try { return s.getItem(k) || ''; } catch { return ''; } }, set(s, k, v) { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } };
 const dirty = () => S.c && JSON.stringify(S.c) !== S.base;
 
@@ -98,6 +98,57 @@ async function publish() {
   S.busy = false; draw(); scrollTo(0, 0);
 }
 
+/* ---------- ID and password ----------
+   The GitHub key is locked with your ID and password (PBKDF2 + AES-GCM) and saved as login.json.
+   That file is public, so the password must be long. The ID and password themselves are never saved. */
+const toB64 = a => btoa(String.fromCharCode(...new Uint8Array(a))), fromB64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+async function lockKey(id, pass, salt, rounds) {
+  const secret = new TextEncoder().encode(JSON.stringify([id.trim().toLowerCase(), pass.normalize('NFC')]));
+  const base = await crypto.subtle.importKey('raw', secret, 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt, iterations: rounds }, base, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
+}
+async function lock(id, pass) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), rounds = 1000000;
+  const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, await lockKey(id, pass, salt, rounds), new TextEncoder().encode(S.key));
+  return { version: 1, repo: S.repo, rounds, salt: toB64(salt), iv: toB64(iv), data: toB64(data) };
+}
+async function unlock(l, id, pass) {
+  try { return new TextDecoder().decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: fromB64(l.iv) }, await lockKey(id, pass, fromB64(l.salt), l.rounds), fromB64(l.data))); }
+  catch { throw Error('That ID or password is not right.'); }
+}
+async function findLogin() { // ask GitHub first because it is always up to date, then the website's own copy
+  const repo = mem.get(localStorage, 'wp_repo') || guess();
+  if (repo) try {
+    const r = await fetch(`https://api.github.com/repos/${repo}/contents/login.json`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
+    if (r.ok) return await r.json(); if (r.status === 404) return null;
+  } catch {}
+  try { const r = await fetch('../login.json', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
+}
+function weak(id, pass) {
+  if (id.trim().length < 3) return 'Please use at least 3 letters for the ID.';
+  if (pass.length < 12) return 'Please use at least 12 characters for the password.';
+  if (/^\d+$/.test(pass)) return 'Please don’t use only numbers for the password.';
+  if (new Set(pass).size < 7 || pass.toLowerCase().includes(id.trim().toLowerCase()) || /password|123456|wild ?pixel|qwerty/i.test(pass)) return 'That password is too easy to guess. Try 4 random words, or press “Suggest a password”.';
+  return '';
+}
+async function saveLogin(id, pass) {
+  const locked = await lock(id, pass), head = (await api(`/git/ref/heads/${S.branch}`)).object.sha, parent = await api(`/git/commits/${head}`);
+  const t = await api('/git/trees', 'POST', { base_tree: parent.tree.sha, tree: [{ path: 'login.json', mode: '100644', type: 'blob', content: JSON.stringify(locked, null, 2) + '\n' }] });
+  const c = await api('/git/commits', 'POST', { message: 'Update studio login', tree: t.sha, parents: [head] });
+  await api(`/git/refs/heads/${S.branch}`, 'PATCH', { sha: c.sha, force: false });
+  if (head === S.head) S.head = c.sha;
+  S.login = locked;
+}
+const account = () => `<h1>${S.login ? 'Change your ID or password' : 'Make your ID and password'}</h1>
+  <p>${S.login ? 'You need your current ID and password. If you forgot them, log out and choose “Use my GitHub key”.' : 'After this, you can log in from any computer or phone without the long key.'}</p>
+  <form id="acc" class="edit">${S.login && !S.byKey ? `<label>Current ID<input name="oldid" required autocomplete="off" autocapitalize="off"></label><label>Current password<input name="oldpass" type="password" required autocomplete="current-password"></label>` : ''}
+    <label>New ID<input name="username" required maxlength="60" autocomplete="username" autocapitalize="off" spellcheck="false"><small>For example your name. Capital letters don’t matter.</small></label>
+    <label>New password<input name="pass" type="password" required maxlength="200" autocomplete="new-password"><small>At least 12 characters. Longer is safer, such as 4 random words.</small></label>
+    <label>Type the new password again<input name="again" type="password" required maxlength="200" autocomplete="new-password"></label>
+    <label class="tick"><input type="checkbox" data-see> Show the passwords</label>
+    <div class="acts"><button>Save login</button>${btn('suggest', 'Suggest a password')}</div></form>
+  <p class="tip">If someone else learned your password, changing it here is not enough. Delete the old key on GitHub, make a new one, log in with it, and set your password again.</p>`;
+
 /* ---------- Photos ---------- */
 const canvasBlob = (pic, max, type, q) => new Promise((ok, no) => {
   const k = Math.min(1, max / Math.max(pic.width, pic.height)), c = document.createElement('canvas');
@@ -138,6 +189,7 @@ function field(path, value, [, label, type = '', help = '']) {
 const at = path => { const p = path.split('.'); return p[0] === 'text' ? [S.c.text, p[1]] : [S.c[p[0]].find(x => x.id === p[1]), p[2]]; };
 
 function screen() {
+  if (location.hash === '#account') return account();
   const [tab, id] = location.hash.slice(1).split('/');
   if (tab === 'text') return `<h1>Text and photos</h1><div class="edit">${Object.entries(FIELDS).map(([g, f], i) => `<details${i < 2 ? ' open' : ''}><summary>${h(g)}</summary>${f.map(x => field('text.' + x[0], S.c.text[x[0]] ?? '', x)).join('')}</details>`).join('')}</div>`;
   const kind = ONE[tab] ? tab : 'projects', x = id && S.c[kind].find(y => y.id === id);
@@ -168,22 +220,48 @@ function guess() { // works out the project name from the website address on Git
   const first = location.pathname.split('/').filter(Boolean); return `${m[1]}/${first.length > 1 && !/\.html$/.test(first[1]) ? first[0] : m[1] + '.github.io'}`;
 }
 function login() {
-  app.innerHTML = `<main class="door"><h1>Wildpixel Studio</h1>${note()}<form id="in">
+  const byPass = S.login && !S.useKey;
+  app.innerHTML = `<main class="door"><h1>Wildpixel Studio</h1>${note()}<form id="in">${byPass ? `
+    <label>ID<input name="username" required autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+    <label>Password<input name="pass" type="password" required autocomplete="current-password"></label>` : `
+    ${S.login ? '' : '<p>The first time, log in with your GitHub key. Then you can make your own ID and password.</p>'}
     <label>GitHub project<input name="repo" required placeholder="yourname/wildpixel" value="${h(mem.get(localStorage, 'wp_repo') || guess())}" autocapitalize="off" spellcheck="false"></label>
-    <label>Your key<input name="key" type="password" required autocomplete="current-password"><small>The GitHub key that starts with github_pat_. Treat it like a password.</small></label>
-    <label class="tick"><input type="checkbox" name="stay"> Stay logged in on this computer</label><button>Log in</button></form></main>`;
+    <label>GitHub key<input name="key" type="password" required autocomplete="off"><small>It starts with github_pat_. Never share it.</small></label>`}
+    <label class="tick"><input type="checkbox" name="stay"> Stay logged in on this computer</label><button>Log in</button>
+    ${S.login ? btn('swap', byPass ? 'Forgot it? Use my GitHub key' : 'Use my ID and password') : ''}</form></main>`;
 }
 
 /* ---------- Clicks and typing ---------- */
 app.addEventListener('submit', async e => {
-  e.preventDefault(); if (e.target.id !== 'in') return;
-  const f = e.target.elements, b = e.target.querySelector('button');
-  S.repo = f.repo.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/(\.git)?\/?$/, ''); S.key = f.key.value.trim();
-  if (!/^[\w.-]+\/[\w.-]+$/.test(S.repo)) { S.note = ['Write the project like this: yourname/wildpixel', true]; return login(); }
-  b.disabled = true; b.textContent = 'Logging in…';
-  try { await load(); mem.set(localStorage, 'wp_repo', S.repo); mem.set(f.stay.checked ? localStorage : sessionStorage, 'wp_key', S.key); }
-  catch (x) { S.c = null; S.key = ''; S.note = [x.message, true]; mem.set(localStorage, 'wp_repo', S.repo); }
-  draw();
+  e.preventDefault(); const f = e.target.elements, b = e.target.querySelector('button:not([type=button])'), label = b.textContent;
+  if (S.busy) return; app.querySelector('main .note')?.remove();
+  if (e.target.id === 'acc') {
+    const say = m => { app.querySelector('main .note')?.remove(); app.querySelector('main').insertAdjacentHTML('afterbegin', `<p class="note bad" role="alert">${h(m)}</p>`); scrollTo(0, 0); };
+    const bad = f.pass.value !== f.again.value ? 'The two new passwords are not the same.' : weak(f.username.value, f.pass.value); if (bad) return say(bad);
+    S.busy = true; b.disabled = true; b.textContent = 'Saving…';
+    try {
+      if (f.oldid) await unlock(S.login, f.oldid.value, f.oldpass.value).catch(() => { throw Error('Your current ID or password is not right.'); });
+      await saveLogin(f.username.value, f.pass.value); S.byKey = false; S.busy = false;
+      S.note = ['Saved. Next time, log in with your new ID and password.']; draw(); scrollTo(0, 0);
+    } catch (x) { S.busy = false; b.disabled = false; b.textContent = label; say(x.message); }
+    return;
+  }
+  if (e.target.id !== 'in') return;
+  S.busy = true; b.disabled = true; b.textContent = 'Logging in…'; const stay = f.stay.checked, byKey = !!f.key;
+  try {
+    if (byKey) {
+      S.repo = f.repo.value.trim().replace(/^https?:\/\/github\.com\//i, '').replace(/(\.git)?\/?$/, ''); S.key = f.key.value.trim();
+      if (!/^[\w.-]+\/[\w.-]+$/.test(S.repo)) throw Error('Write the project like this: yourname/wildpixel');
+    } else { S.key = await unlock(S.login, f.username.value, f.pass.value); S.repo = S.login.repo; }
+    await load(); S.byKey = byKey; mem.set(localStorage, 'wp_repo', S.repo); mem.set(stay ? localStorage : sessionStorage, 'wp_key', S.key);
+    if (byKey && !S.login) S.login = await findLogin();
+    if (byKey) history.replaceState(null, '', '#account');
+  } catch (x) {
+    S.c = null; S.key = ''; if (byKey) mem.set(localStorage, 'wp_repo', S.repo);
+    const old = !byKey && /expired/.test(x.message); if (old) S.useKey = true;
+    S.note = [old ? 'Your GitHub key has expired. Make a new one, log in with it here, then set your password again.' : x.message, true];
+  }
+  S.busy = false; draw();
 });
 app.addEventListener('input', e => { const k = e.target.dataset.k; if (!k) return; const [o, p] = at(k); o[p] = e.target.type === 'checkbox' ? e.target.checked : e.target.value; bar(); });
 async function many(id, files) {
@@ -197,6 +275,7 @@ async function many(id, files) {
   S.busy = false; if (bad.length) S.note = [bad.join(' '), true]; draw(); if (bad.length) scrollTo(0, 0); else document.getElementById('photos')?.scrollIntoView();
 }
 app.addEventListener('change', async e => {
+  if ('see' in e.target.dataset) { ['oldpass', 'pass', 'again'].forEach(n => { const i = e.target.form.elements[n]; if (i) i.type = e.target.checked ? 'text' : 'password'; }); return; }
   const d = e.target.dataset; if (d.many) return many(d.many, e.target.files);
   if (!d.file || !e.target.files[0] || S.busy) return;
   S.busy = true; const y = scrollY; app.querySelectorAll('button').forEach(b => b.disabled = true);
@@ -209,7 +288,12 @@ app.addEventListener('click', e => {
   const b = e.target.closest('[data-act]'); if (!b || S.busy) return;
   const [act, a, i, j] = b.dataset.act.split('|'), y = scrollY;
   if (act === 'publish') return publish();
-  if (act === 'logout') { if (dirty() && !confirm('You have changes that are not published. Log out and lose them?')) return; mem.set(localStorage, 'wp_key', ''); mem.set(sessionStorage, 'wp_key', ''); S.c = null; S.key = ''; S.files.clear(); return login(); }
+  if (act === 'swap') { S.useKey = !S.useKey; return login(); }
+  if (act === 'suggest') {
+    const abc = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789', n = [...crypto.getRandomValues(new Uint32Array(20))].map(v => abc[v % abc.length]).join('').match(/.{5}/g).join('-');
+    const f = document.getElementById('acc').elements; f.pass.value = f.again.value = n; const see = app.querySelector('[data-see]'); see.checked = true; f.pass.type = f.again.type = 'text'; f.pass.select(); return;
+  }
+  if (act === 'logout') { if (dirty() && !confirm('You have changes that are not published. Log out and lose them?')) return; mem.set(localStorage, 'wp_key', ''); mem.set(sessionStorage, 'wp_key', ''); S.c = null; S.key = ''; S.byKey = S.useKey = false; S.files.clear(); return login(); }
   if (act === 'add') { const x = { id: newId(), title: '', ...(a === 'projects' ? { slug: '', category: '', text: '', cover: '', photos: [], video: '', hidden: false } : a === 'services' ? { text: '', look: 'photo' } : { image: '', url: '' }) }; a === 'projects' ? S.c[a].unshift(x) : S.c[a].push(x); location.hash = `${a}/${x.id}`; return; }
   if (act === 'delete') { if (!confirm(`Delete ${S.c[a][i].title || 'this ' + ONE[a]}? It goes from the website when you publish.`)) return; S.c[a].splice(i, 1); }
   if (act === 'move') { const l = S.c[a], k = +i + +j; [l[i], l[k]] = [l[k], l[i]]; }
@@ -225,6 +309,7 @@ addEventListener('beforeunload', e => { if (dirty()) e.preventDefault(); });
 
 /* ---------- Start ---------- */
 (async () => {
+  S.login = await findLogin();
   S.repo = mem.get(localStorage, 'wp_repo'); S.key = mem.get(sessionStorage, 'wp_key') || mem.get(localStorage, 'wp_key');
   if (S.key && S.repo) try { await load(); } catch (e) { S.c = null; S.note = [e.message, true]; }
   draw();
