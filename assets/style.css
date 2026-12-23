@@ -168,3 +168,4 @@ input,select,textarea{font:inherit;font-weight:400;width:100%;padding:13px 14px;
 }
 @media(prefers-reduced-motion:reduce){.dive{height:auto}.stick{position:relative;top:0;height:80vh;--p:1}.js .stick>img{visibility:visible}.stick canvas,.js .alt,.wild{display:none}.stage *{animation:none!important}}
 #services h2{font-size:clamp(1.9rem,3.5vw,3.2rem);margin-bottom:clamp(24px,3vw,40px)}
+.pic video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.pic video[hidden]{display:none}

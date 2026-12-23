@@ -1,7 +1,7 @@
 /* Turns content.json into the website's pages. The studio runs this every time you publish.
    Change the page structure here. Colours and layout are in assets/style.css. */
 globalThis.Render = (() => {
-  const V = '2'; // raise this number after changing style.css or site.js
+  const V = '3'; // raise this number after changing style.css or site.js
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const small = n => n.replace(/\.(\w+)$/, '_s.$1');
   const img = (n, s) => n ? 'uploads/' + encodeURIComponent(s ? small(n) : n) : '';
@@ -79,7 +79,8 @@ ${list.map(p => `  <li><a href="${h(page(p))}">
   </a></li>`).join('\n')}
 </ul>`;
     const lead = t.work_text ? `<div class="lead">${paras(t.work_text)}</div>` : '';
-    const bg = ` style="background-image:url('${h(img(t.services_image || t.about_image || t.hero_image))}')"`;
+    const shared = t.services_image || t.about_image || t.hero_image;
+    const bg = ` style="background-image:url('${h(img(c.services[0]?.image || shared))}')"`;
     const phone = String(t.phone ?? '').replace(/\D/g, '');
 
     wrap('index.html', '', '', '', `
@@ -112,14 +113,14 @@ ${c.services.length ? `
   <div class="show">
     <div class="stage" data-look="${lookOf(c.services[0])}" aria-hidden="true">
       <div class="back"${bg}></div><div class="win"><u></u><u></u><u></u></div>
-      <div class="pic"><div${bg}></div></div>
+      <div class="pic"><div${bg}></div><video muted loop playsinline preload="none" hidden></video></div>
       <div class="film"><s></s></div>
       <div class="feed">${`<b${bg}></b>`.repeat(6)}</div>
       <div class="site"><strong>${h(t.services_mock || 'Your island, online')}</strong><b></b><b></b><b></b></div>
       <div class="corners"><u></u><u></u><u></u><u></u></div><div class="flash"></div>
     </div>
     <ul>
-${c.services.map((s, i) => `      <li${i ? '' : ' class="on"'}><button type="button" data-look="${lookOf(s)}" aria-expanded="${!i}"><h3>${h(s.title)}</h3></button><div><p>${h(s.text).replace(/\n/g, '<br>')}</p></div></li>`).join('\n')}
+${c.services.map((s, i) => `      <li${i ? '' : ' class="on"'}><button type="button" data-look="${lookOf(s)}" data-pic="${h(img(s.image || shared))}"${s.video ? ` data-video="uploads/${h(encodeURIComponent(s.video))}"` : ''} aria-expanded="${!i}"><h3>${h(s.title)}</h3></button><div><p>${h(s.text).replace(/\n/g, '<br>')}</p></div></li>`).join('\n')}
     </ul>
   </div>
 </section>` : ''}

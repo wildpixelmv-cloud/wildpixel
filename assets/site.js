@@ -64,12 +64,27 @@ if (ask) ask.addEventListener('submit', e => {
 
 // Services: choose one and the picture changes
 const stage = document.querySelector('.stage'), picks = [...document.querySelectorAll('.show li')];
+const clip = stage && stage.querySelector('video');
+let seen = false;
+function roll(li) { // plays the service's own video, if it has one
+  const v = li.firstElementChild.dataset.video; if (!clip) return;
+  clip.hidden = !v; if (!v) { clip.pause(); clip.removeAttribute('src'); return; }
+  if (clip.getAttribute('src') !== v) clip.src = v;
+  if (seen && !still) clip.play().catch(() => {});
+}
+if (clip) {
+  new IntersectionObserver(l => { seen = l[0].isIntersecting; if (!seen) clip.pause(); else if (!clip.hidden || picks.length) roll(picks.find(x => x.classList.contains('on'))); }, { threshold: .2 }).observe(stage);
+  stage.addEventListener('click', () => { if (!clip.hidden) clip.paused ? clip.play() : clip.pause(); });
+}
 const pick = li => {
   if (li.classList.contains('on')) return;
   picks.forEach(x => { const on = x === li; x.classList.toggle('on', on); x.firstElementChild.setAttribute('aria-expanded', on); });
-  stage.dataset.look = li.firstElementChild.dataset.look;
+  const { look, pic } = li.firstElementChild.dataset;
+  if (pic) stage.querySelectorAll('.pic div,.back,.feed b').forEach(n => n.style.backgroundImage = `url('${pic}')`);
+  stage.dataset.look = look; roll(li);
 };
 picks.forEach(li => li.firstElementChild.addEventListener('click', () => pick(li)));
+if (stage) new IntersectionObserver((l, o) => { if (l[0].isIntersecting) { o.disconnect(); picks.forEach(li => { const p = li.firstElementChild.dataset.pic; if (p) new Image().src = p; }); } }, { rootMargin: '600px' }).observe(stage); // load each service's photo early
 
 const clamp = (n, a = 0, b = 1) => Math.min(b, Math.max(a, n));
 const cover = (iw, ih, w, h) => { const k = Math.max(w / iw, h / ih); return [(iw - w / k) / 2, (ih - h / k) / 2, w / k, h / k]; };
