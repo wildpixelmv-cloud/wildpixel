@@ -61,7 +61,8 @@
             "id": "s4",
             "title": "Digital management",
             "text": "Social media planning, content and audience engagement.",
-            "look": "social"
+            "look": "social",
+            "image": "20261223-beede1ba45ed.jpg"
         },
         {
             "id": "s5",
@@ -186,6 +187,10 @@
             689
         ],
         "20261223-7ae0c223302d.jpg": [
+            2000,
+            1333
+        ],
+        "20261223-beede1ba45ed.jpg": [
             2000,
             1333
         ]
