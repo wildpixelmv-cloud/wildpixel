@@ -11,7 +11,7 @@ const FIELDS = {
   'Contact details': [['email', 'Email', 'email'], ['phone', 'Phone and WhatsApp', '', 'Include the country code, for example +960.'], ['instagram', 'Instagram link', 'url', 'Leave a link empty to hide it.'], ['facebook', 'Facebook link', 'url'], ['tiktok', 'TikTok link', 'url'], ['linkedin', 'LinkedIn link', 'url']],
   'About': [['about_title', 'Heading'], ['about_text', 'Text', 'long', 'Leave an empty line to start a new paragraph.'], ['about_image', 'Photo', 'image']],
   'Contact section': [['contact_title', 'Heading'], ['contact_text', 'Text', 'long'], ['contact_button', 'WhatsApp button'], ['contact_button2', 'Email button']],
-  'Section headings': [['work_title', 'Projects heading'], ['work_text', 'Projects text (optional)', 'long'], ['work_all', 'Link to all projects', '', 'Shown when you have more than 6 projects.'], ['services_title', 'Services heading'], ['clients_title', 'Clients heading']],
+  'Section headings': [['work_title', 'Projects heading'], ['work_text', 'Projects text (optional)', 'long'], ['work_all', 'Link to all projects', '', ''], ['services_title', 'Services heading'], ['services_image', 'Services picture', 'image', 'One strong photo. It changes shape for each service.'], ['services_mock', 'Words on the example website'], ['clients_title', 'Clients heading']],
   'Menu and footer': [['nav_work', 'Projects link'], ['nav_services', 'Services link'], ['nav_about', 'About link'], ['nav_contact', 'Contact button'], ['footer', 'Footer']],
   'Brand and Google': [['site_name', 'Business name'], ['logo', 'Logo', 'logo', 'A PNG with a see-through background.'], ['accent', 'Main colour', 'color'], ['seo_title', 'Title in Google'], ['seo_text', 'Description in Google', 'long'], ['site_url', 'Website address', 'url', 'For example https://www.yourdomain.com. Used for link previews on WhatsApp and Facebook.']],
 };
@@ -43,7 +43,7 @@ async function load() {
   S.base = JSON.stringify(S.c);
 }
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
-const used = c => { const f = new Set([c.text.logo, c.text.hero_image, c.text.hero_video, c.text.about_image]); c.projects.forEach(p => [p.cover, ...p.photos].forEach(x => f.add(x))); [...c.services, ...c.clients].forEach(x => f.add(x.image)); f.delete(''); f.delete(undefined); return f; };
+const used = c => { const f = new Set([c.text.logo, c.text.hero_image, c.text.hero_video, c.text.about_image, c.text.services_image]); c.projects.forEach(p => [p.cover, ...p.photos].forEach(x => f.add(x))); [...c.services, ...c.clients].forEach(x => f.add(x.image)); f.delete(''); f.delete(undefined); return f; };
 const slugify = s => s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'project';
 
 function check(c) { // tidy up and find mistakes before anything goes live
@@ -131,6 +131,7 @@ function field(path, value, [, label, type = '', help = '']) {
   const id = 'f_' + path.replace(/\W/g, '_'), tip = help ? `<small>${h(help)}</small>` : '';
   if (['image', 'logo', 'video'].includes(type)) return `<div class="field pic"><label for="${id}">${h(label)}</label><div class="prev${type === 'logo' ? ' dark' : ''}">${value ? type === 'video' ? `<video src="${h(src(value))}" muted controls></video>` : `<img src="${h(src(value, true))}" alt="">` : '<span>Nothing chosen yet</span>'}</div>
     <input id="${id}" type="file" data-file="${h(path)}" data-kind="${type}" accept="${type === 'video' ? 'video/mp4,video/webm' : 'image/jpeg,image/png,image/webp'}">${tip}${value ? `<div>${btn('clear|' + path, 'Remove it', 'bad')}</div>` : ''}</div>`;
+  if (type === 'look') return `<label>${h(label)}<select data-k="${h(path)}">${Object.entries(Render.LOOKS).map(([k, n]) => `<option value="${k}"${k === value ? ' selected' : ''}>${n}</option>`).join('')}</select>${tip}</label>`;
   if (type === 'check') return `<label class="tick"><input type="checkbox" data-k="${h(path)}"${value ? ' checked' : ''}> ${h(label)}</label>`;
   return `<label>${h(label)}${type === 'long' ? `<textarea rows="4" maxlength="5000" data-k="${h(path)}">${h(value)}</textarea>` : `<input type="${type === 'color' ? 'color' : 'text'}" maxlength="300" data-k="${h(path)}" value="${h(value)}">`}${tip}</label>`;
 }
@@ -144,14 +145,14 @@ function screen() {
     const p = `${kind}.${x.id}.`, f = (k, ...a) => field(p + k, x[k] ?? '', [k, ...a]);
     return `<a class="back" href="#${kind}">Back to ${TABS[kind].toLowerCase()}</a><h1>${h(x.title || 'New ' + ONE[kind])}</h1><div class="edit">${f('title', 'Name')}${
       kind === 'projects' ? f('category', 'Type of work', '', 'For example: Drone photography, Video, Website.') + f('text', 'Description', 'long') + f('cover', 'Main photo', 'image') + f('video', 'Video link (optional)', '', 'A YouTube or Vimeo link. The video plays on the project page.') + f('hidden', 'Hide this project from the website', 'check')
-      : kind === 'services' ? f('text', 'Description', 'long') + f('image', 'Photo', 'image')
+      : kind === 'services' ? f('text', 'Description', 'long') + field(p + 'look', Render.lookOf(x), ['look', 'How it is shown', 'look', 'What the picture turns into when someone chooses this service.'])
       : f('url', 'Website link (optional)') + f('image', 'Logo', 'logo', 'Use a light logo with a see-through background (PNG). It sits on black.')}</div>${
       kind === 'projects' ? `<section id="photos"><h2>More photos</h2><div class="drop"><label>Add photos<input type="file" multiple data-many="${x.id}" accept="image/jpeg,image/png,image/webp"></label><p id="progress" role="status">Choose several at once, or drop them here.</p></div>
       <ul class="photos">${x.photos.map((n, i) => `<li><img src="${h(src(n, true))}" alt="Photo ${i + 1}"><div>${i ? btn(`photo|${x.id}|${i}|up`, '←', '', `Move photo ${i + 1} earlier`) : ''}${i < x.photos.length - 1 ? btn(`photo|${x.id}|${i}|down`, '→', '', `Move photo ${i + 1} later`) : ''}${btn(`photo|${x.id}|${i}|cover`, 'Make main')}${btn(`photo|${x.id}|${i}|remove`, 'Delete', 'bad')}</div></li>`).join('')}</ul></section>` : ''}`;
   }
   return `<div class="row"><h1>${TABS[kind]}</h1><button type="button" data-act="add|${kind}">Add a ${ONE[kind]}</button></div>${S.c[kind].length ? '' : `<p class="empty">Nothing here yet. Add your first ${ONE[kind]}.</p>`}<ul class="list">${S.c[kind].map((y, i, all) => {
-    const pic = y.cover ?? y.image, info = kind === 'projects' ? [y.category, `${y.photos.length + (y.cover ? 1 : 0)} photos`, y.hidden ? 'hidden' : ''].filter(Boolean).join(', ') : (y.text ?? y.url ?? '').slice(0, 90);
-    return `<li><a href="#${kind}/${y.id}"><span class="thumb${kind === 'clients' ? ' logo' : ''}">${pic ? `<img src="${h(src(pic, true))}" alt="">` : ''}</span><span><strong>${h(y.title || 'No name yet')}</strong><small>${h(info)}</small></span></a><div>${i ? btn(`move|${kind}|${i}|-1`, '↑', '', `Move ${y.title} up`) : ''}${i < all.length - 1 ? btn(`move|${kind}|${i}|1`, '↓', '', `Move ${y.title} down`) : ''}${btn(`delete|${kind}|${i}`, 'Delete', 'bad', `Delete ${y.title}`)}</div></li>`; }).join('')}</ul>`;
+    const pic = kind === 'services' ? '' : y.cover ?? y.image, info = kind === 'projects' ? [y.category, `${y.photos.length + (y.cover ? 1 : 0)} photos`, y.hidden ? 'hidden' : ''].filter(Boolean).join(', ') : (y.text ?? y.url ?? '').slice(0, 90);
+    return `<li><a href="#${kind}/${y.id}">${kind === 'services' ? '' : `<span class="thumb${kind === 'clients' ? ' logo' : ''}">${pic ? `<img src="${h(src(pic, true))}" alt="">` : ''}</span>`}<span><strong>${h(y.title || 'No name yet')}</strong><small>${h(info)}</small></span></a><div>${i ? btn(`move|${kind}|${i}|-1`, '↑', '', `Move ${y.title} up`) : ''}${i < all.length - 1 ? btn(`move|${kind}|${i}|1`, '↓', '', `Move ${y.title} down`) : ''}${btn(`delete|${kind}|${i}`, 'Delete', 'bad', `Delete ${y.title}`)}</div></li>`; }).join('')}</ul>`;
 }
 function bar() { const b = app.querySelector('.bar'); if (b && !S.busy) b.hidden = !dirty(); }
 function draw() {
@@ -209,7 +210,7 @@ app.addEventListener('click', e => {
   const [act, a, i, j] = b.dataset.act.split('|'), y = scrollY;
   if (act === 'publish') return publish();
   if (act === 'logout') { if (dirty() && !confirm('You have changes that are not published. Log out and lose them?')) return; mem.set(localStorage, 'wp_key', ''); mem.set(sessionStorage, 'wp_key', ''); S.c = null; S.key = ''; S.files.clear(); return login(); }
-  if (act === 'add') { const x = { id: newId(), title: '', ...(a === 'projects' ? { slug: '', category: '', text: '', cover: '', photos: [], video: '', hidden: false } : a === 'services' ? { text: '', image: '' } : { image: '', url: '' }) }; a === 'projects' ? S.c[a].unshift(x) : S.c[a].push(x); location.hash = `${a}/${x.id}`; return; }
+  if (act === 'add') { const x = { id: newId(), title: '', ...(a === 'projects' ? { slug: '', category: '', text: '', cover: '', photos: [], video: '', hidden: false } : a === 'services' ? { text: '', look: 'photo' } : { image: '', url: '' }) }; a === 'projects' ? S.c[a].unshift(x) : S.c[a].push(x); location.hash = `${a}/${x.id}`; return; }
   if (act === 'delete') { if (!confirm(`Delete ${S.c[a][i].title || 'this ' + ONE[a]}? It goes from the website when you publish.`)) return; S.c[a].splice(i, 1); }
   if (act === 'move') { const l = S.c[a], k = +i + +j; [l[i], l[k]] = [l[k], l[i]]; }
   if (act === 'clear') { const [o, p] = at(a); o[p] = ''; }

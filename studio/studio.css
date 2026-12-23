@@ -32,4 +32,4 @@ details{border:1px solid #ddd;padding:0 20px}summary{font-weight:600;font-size:1
 @media(max-width:640px){.list li{flex-direction:column;align-items:stretch}header{gap:12px}.photos{grid-template-columns:1fr 1fr;gap:12px}}
 .bar{position:sticky;bottom:0;background:#0b0b0b;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(20px,calc(50vw - 460px))}.bar p{margin:0}.bar button{background:#cf0;color:#0b0b0b;border-color:#cf0}.bar button:hover{background:#fff}
 [hidden]{display:none!important}.door .tick{font-weight:400}.door ol{padding-left:20px;margin:0 0 20px}.door li{margin-bottom:6px}
-select{font:inherit}
+select{font:inherit;font-weight:400;padding:11px 12px;border:1px solid #999;background:#fff;border-radius:0}

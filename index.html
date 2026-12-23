@@ -10,9 +10,9 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="assets/style.css?v=1">
+<link rel="stylesheet" href="assets/style.css?v=2">
 <style>:root{--accent:#ccff00;--on-accent:#0b0b0b}</style>
-<script src="assets/site.js?v=1" defer></script>
+<script src="assets/site.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +30,7 @@
 
 <section class="hero">
   <img src="uploads/hero.jpg" alt="" fetchpriority="high">
+  <canvas class="wild" aria-hidden="true"></canvas>
   <div>
     <h1>Capturing the soul of the islands</h1>
     <p>Photos, video, drone shoots and websites for guesthouses, resorts and travel brands.</p>
@@ -37,32 +38,46 @@
   </div>
 </section>
 
-<section class="wrap" id="projects">
-  <div class="head"><h2>Projects</h2></div>
+<div id="projects">
+  <div class="wrap work"><div class="head"><h2>Projects</h2><a class="more" href="projects.html">All projects</a></div></div>
+  <section class="dive" aria-label="Island Waters and Hidden Lagoons">
+    <div class="stick">
+      <img src="uploads/lagoon-1.jpg" alt="" width="919" height="951">
+      <canvas aria-hidden="true"></canvas>
+      <div class="alt" aria-hidden="true"><b>120 m</b><i><s></s></i></div>
+      <a href="project-island-waters-and-hidden-lagoons.html"><span>Drone photography</span><strong>Island Waters and Hidden Lagoons</strong><em>Open project</em></a>
+    </div>
+  </section>
+  <section class="dive" aria-label="Turquoise Shorelines">
+    <div class="stick">
+      <img src="uploads/turquoise-2.jpg" alt="" width="919" height="689">
+      <canvas aria-hidden="true"></canvas>
+      <div class="alt" aria-hidden="true"><b>120 m</b><i><s></s></i></div>
+      <a href="project-turquoise-shorelines.html"><span>Drone photography</span><strong>Turquoise Shorelines</strong><em>Open project</em></a>
+    </div>
+  </section>
   
-  <ul class="projects">
-  <li><a href="project-island-waters-and-hidden-lagoons.html">
-    <span class="shot"><img class="px" src="uploads/lagoon-1.jpg" alt="" width="919" height="951" loading="lazy"></span>
-    <strong>Island Waters and Hidden Lagoons</strong>
-    <span class="cat">Drone photography</span>
-  </a></li>
-  <li><a href="project-turquoise-shorelines.html">
-    <span class="shot"><img class="px" src="uploads/turquoise-2.jpg" alt="" width="919" height="689" loading="lazy"></span>
-    <strong>Turquoise Shorelines</strong>
-    <span class="cat">Drone photography</span>
-  </a></li>
-</ul>
-</section>
+</div>
 
 <section class="wrap" id="services">
-  <h2>What we do</h2>
-  <ul class="services">
-    <li><img src="uploads/turquoise-3_s.jpg" alt="" loading="lazy"><h3>Commercial photography</h3><p>Photos for campaigns, product launches and editorial features.</p></li>
-    <li><img src="uploads/service-video_s.jpg" alt="" loading="lazy"><h3>Cinematic video</h3><p>Short films, documentaries and brand videos.</p></li>
-    <li><img src="uploads/lagoon-4_s.jpg" alt="" loading="lazy"><h3>Aerial drone shoots</h3><p>4K drone video and photography.</p></li>
-    <li><img src="uploads/service-digital_s.jpg" alt="" loading="lazy"><h3>Digital management</h3><p>Social media planning, content and audience engagement.</p></li>
-    <li><img src="uploads/service-web_s.jpg" alt="" loading="lazy"><h3>Website building and hosting</h3><p>We design and build your website, then host it and keep it online.</p></li>
-  </ul>
+  <h2>One island, five ways to show it</h2>
+  <div class="show">
+    <div class="stage" data-look="photo" aria-hidden="true">
+      <div class="back" style="background-image:url('uploads/lagoon-1.jpg')"></div><div class="win"><u></u><u></u><u></u></div>
+      <div class="pic"><div style="background-image:url('uploads/lagoon-1.jpg')"></div></div>
+      <div class="film"><s></s></div>
+      <div class="feed"><b style="background-image:url('uploads/lagoon-1.jpg')"></b><b style="background-image:url('uploads/lagoon-1.jpg')"></b><b style="background-image:url('uploads/lagoon-1.jpg')"></b><b style="background-image:url('uploads/lagoon-1.jpg')"></b><b style="background-image:url('uploads/lagoon-1.jpg')"></b><b style="background-image:url('uploads/lagoon-1.jpg')"></b></div>
+      <div class="site"><strong>Your island, online</strong><b></b><b></b><b></b></div>
+      <div class="corners"><u></u><u></u><u></u><u></u></div><div class="flash"></div>
+    </div>
+    <ul>
+      <li class="on"><button type="button" data-look="photo" aria-expanded="true"><h3>Commercial photography</h3></button><div><p>Photos for campaigns, product launches and editorial features.</p></div></li>
+      <li><button type="button" data-look="video" aria-expanded="false"><h3>Cinematic video</h3></button><div><p>Short films, documentaries and brand videos.</p></div></li>
+      <li><button type="button" data-look="drone" aria-expanded="false"><h3>Aerial drone shoots</h3></button><div><p>4K drone video and photography.</p></div></li>
+      <li><button type="button" data-look="social" aria-expanded="false"><h3>Digital management</h3></button><div><p>Social media planning, content and audience engagement.</p></div></li>
+      <li><button type="button" data-look="website" aria-expanded="false"><h3>Website building and hosting</h3></button><div><p>We design and build your website, then host it and keep it online.</p></div></li>
+    </ul>
+  </div>
 </section>
 
 <section class="about" id="about">
@@ -84,7 +99,7 @@
 <section class="contact" id="contact">
   <div>
     <h2>Tell us what you need</h2>
-    <p>Tell us about your project and your dates, then send it by WhatsApp or email.</p>
+    <p>Fill in the gaps and send it by WhatsApp or email.</p>
     <address>
       <a href="mailto:wildpixel.mv@gmail.com">wildpixel.mv@gmail.com</a>
       <a href="tel:+9609339904">+960 9339904</a>
@@ -92,9 +107,11 @@
     </address>
   </div>
   <form id="ask" data-email="wildpixel.mv@gmail.com" data-phone="9609339904">
-    <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
-    <label>What do you need?<select name="service"><option value="">Choose a service</option><option>Commercial photography</option><option>Cinematic video</option><option>Aerial drone shoots</option><option>Digital management</option><option>Website building and hosting</option></select></label>
-    <label>Your project and dates<textarea name="message" rows="5" required maxlength="1500"></textarea></label>
+    <p class="say">Hello, I’m <input name="name" required maxlength="100" autocomplete="name" placeholder="your name" aria-label="Your name">.
+    I need <select name="service" aria-label="What you need"><option value="your help">your help</option><option value="commercial photography">commercial photography</option><option value="cinematic video">cinematic video</option><option value="aerial drone shoots">aerial drone shoots</option><option value="digital management">digital management</option><option value="website building and hosting">website building and hosting</option></select>
+    for <input name="place" maxlength="100" placeholder="my guesthouse" aria-label="Your business or place">,
+    around <input name="when" maxlength="60" placeholder="March" aria-label="When">.</p>
+    <label>Anything else? (optional)<textarea name="message" rows="3" maxlength="1500"></textarea></label>
     <div class="send"><button class="btn" value="whatsapp">Send on WhatsApp</button><button class="btn second" value="email">Send by email</button></div>
     <p id="sent" role="status" hidden></p>
   </form>

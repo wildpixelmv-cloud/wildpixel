@@ -1,7 +1,7 @@
 /* Turns content.json into the website's pages. The studio runs this every time you publish.
    Change the page structure here. Colours and layout are in assets/style.css. */
 globalThis.Render = (() => {
-  const V = '1'; // raise this number after changing style.css or site.js
+  const V = '2'; // raise this number after changing style.css or site.js
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const small = n => n.replace(/\.(\w+)$/, '_s.$1');
   const img = (n, s) => n ? 'uploads/' + encodeURIComponent(s ? small(n) : n) : '';
@@ -14,6 +14,9 @@ globalThis.Render = (() => {
     return m ? 'https://player.vimeo.com/video/' + m[1] : '';
   };
   const page = p => `project-${p.slug}.html`;
+  // How each service is shown on the home page
+  const LOOKS = { photo: 'Photo prints', video: 'Film', drone: 'Drone flight', social: 'Phone feed', website: 'Website' };
+  const lookOf = s => LOOKS[s.look] ? s.look : /web|site|host/i.test(s.title) ? 'website' : /drone|aerial/i.test(s.title) ? 'drone' : /video|film|cinema/i.test(s.title) ? 'video' : /digital|social|content|market/i.test(s.title) ? 'social' : 'photo';
 
   function pages(c) {
     const t = c.text, out = {};
@@ -76,12 +79,14 @@ ${list.map(p => `  <li><a href="${h(page(p))}">
   </a></li>`).join('\n')}
 </ul>`;
     const lead = t.work_text ? `<div class="lead">${paras(t.work_text)}</div>` : '';
+    const bg = ` style="background-image:url('${h(img(t.services_image || t.about_image || t.hero_image))}')"`;
     const phone = String(t.phone ?? '').replace(/\D/g, '');
 
     wrap('index.html', '', '', '', `
 <section class="hero">
   ${t.hero_video ? `<video autoplay muted loop playsinline poster="${h(img(t.hero_image))}" src="uploads/${h(encodeURIComponent(t.hero_video))}"></video>
   <button class="pause" type="button">Pause video</button>` : t.hero_image ? `<img src="${h(img(t.hero_image))}" alt="" fetchpriority="high">` : ''}
+  <canvas class="wild" aria-hidden="true"></canvas>
   <div>
     <h1>${h(t.hero_title)}</h1>
     <p>${h(t.hero_text).replace(/\n/g, '<br>')}</p>
@@ -89,17 +94,34 @@ ${list.map(p => `  <li><a href="${h(page(p))}">
   </div>
 </section>
 ${live.length ? `
-<section class="wrap" id="projects">
-  <div class="head"><h2>${h(t.work_title)}</h2>${live.length > 6 ? `<a class="more" href="projects.html">${h(t.work_all)}</a>` : ''}</div>
-  ${lead}
-  ${grid(live.slice(0, 6))}
-</section>` : ''}
+<div id="projects">
+  <div class="wrap work"><div class="head"><h2>${h(t.work_title)}</h2><a class="more" href="projects.html">${h(t.work_all)}</a></div>${lead}</div>
+${live.slice(0, 3).map((p, i) => `  <section class="dive" aria-label="${h(p.title)}">
+    <div class="stick">
+      ${p.cover ? `<img src="${h(img(p.cover))}" alt=""${dims(p.cover)}>` : ''}
+      <canvas aria-hidden="true"></canvas>
+      <div class="alt" aria-hidden="true"><b>120 m</b><i><s></s></i></div>
+      <a href="${h(page(p))}">${p.category ? `<span>${h(p.category)}</span>` : ''}<strong>${h(p.title)}</strong><em>Open project</em></a>
+    </div>
+  </section>`).join('\n')}
+  ${live.length > 3 ? `<div class="wrap rest">${grid(live.slice(3, 7))}</div>` : ''}
+</div>` : ''}
 ${c.services.length ? `
 <section class="wrap" id="services">
   <h2>${h(t.services_title)}</h2>
-  <ul class="services">
-${c.services.map(s => `    <li>${s.image ? `<img src="${h(img(s.image, true))}" alt="" loading="lazy">` : '<i></i>'}<h3>${h(s.title)}</h3><p>${h(s.text).replace(/\n/g, '<br>')}</p></li>`).join('\n')}
-  </ul>
+  <div class="show">
+    <div class="stage" data-look="${lookOf(c.services[0])}" aria-hidden="true">
+      <div class="back"${bg}></div><div class="win"><u></u><u></u><u></u></div>
+      <div class="pic"><div${bg}></div></div>
+      <div class="film"><s></s></div>
+      <div class="feed">${`<b${bg}></b>`.repeat(6)}</div>
+      <div class="site"><strong>${h(t.services_mock || 'Your island, online')}</strong><b></b><b></b><b></b></div>
+      <div class="corners"><u></u><u></u><u></u><u></u></div><div class="flash"></div>
+    </div>
+    <ul>
+${c.services.map((s, i) => `      <li${i ? '' : ' class="on"'}><button type="button" data-look="${lookOf(s)}" aria-expanded="${!i}"><h3>${h(s.title)}</h3></button><div><p>${h(s.text).replace(/\n/g, '<br>')}</p></div></li>`).join('\n')}
+    </ul>
+  </div>
 </section>` : ''}
 
 <section class="about" id="about">
@@ -125,9 +147,11 @@ ${c.clients.map(k => { const i = k.image ? `<img src="${h(img(k.image, true))}" 
     </address>
   </div>
   <form id="ask" data-email="${h(t.email)}" data-phone="${phone}">
-    <label>Your name<input name="name" required maxlength="100" autocomplete="name"></label>
-    ${c.services.length ? `<label>What do you need?<select name="service"><option value="">Choose a service</option>${c.services.map(s => `<option>${h(s.title)}</option>`).join('')}</select></label>` : ''}
-    <label>Your project and dates<textarea name="message" rows="5" required maxlength="1500"></textarea></label>
+    <p class="say">Hello, I’m <input name="name" required maxlength="100" autocomplete="name" placeholder="your name" aria-label="Your name">.${c.services.length ? `
+    I need <select name="service" aria-label="What you need"><option value="your help">your help</option>${c.services.map(s => `<option value="${h(s.title.toLowerCase())}">${h(s.title.toLowerCase())}</option>`).join('')}</select>` : ' I need your help'}
+    for <input name="place" maxlength="100" placeholder="my guesthouse" aria-label="Your business or place">,
+    around <input name="when" maxlength="60" placeholder="March" aria-label="When">.</p>
+    <label>Anything else? (optional)<textarea name="message" rows="3" maxlength="1500"></textarea></label>
     <div class="send">${phone ? `<button class="btn" value="whatsapp">${h(t.contact_button)}</button>` : ''}${t.email ? `<button class="btn${phone ? ' second' : ''}" value="email">${h(t.contact_button2)}</button>` : ''}</div>
     <p id="sent" role="status" hidden></p>
   </form>
@@ -160,5 +184,5 @@ ${[p.cover, ...p.photos].filter(Boolean).map((f, n) => `    <a href="${h(img(f))
     out['404.html'] = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Page not found | ${h(t.site_name)}</title><style>body{margin:0;min-height:100vh;display:grid;place-content:center;gap:16px;padding:24px;background:#0b0b0b;color:#f4f4f1;font:1.1rem/1.5 system-ui,sans-serif}h1{margin:0;font-size:2.4rem}a{color:${accent}}</style></head><body><h1>Page not found</h1><a href="${h(base.length > 1 ? base : '/')}">Go to the home page</a></body></html>\n`;
     return out;
   }
-  return { pages, h, small, webUrl, embed };
+  return { pages, h, small, webUrl, embed, LOOKS, lookOf };
 })();
