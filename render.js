@@ -1,7 +1,7 @@
 /* Turns content.json into the website's pages. The studio runs this every time you publish.
-   Change the page structure here. Colours and layout are in assets/dive.css. */
+   Change the page structure here. Colours and layout are in dive.css. */
 globalThis.Render = (() => {
-  const V = '5'; // raise this number after changing dive.css or dive.js
+  const V = '6'; // raise this number after changing dive.css or dive.js
   const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const small = n => n.replace(/\.(\w+)$/, '_s.$1');
   const img = (n, s) => n ? 'uploads/' + encodeURIComponent(s ? small(n) : n) : '';
@@ -44,9 +44,9 @@ globalThis.Render = (() => {
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0b0b0b">
 <link rel="icon" href="assets/icon.png">
-<link rel="stylesheet" href="assets/dive.css?v=${V}">
+<link rel="stylesheet" href="dive.css?v=${V}">
 <style>:root{--accent:${accent};--on-accent:${ink}}</style>
-<script src="assets/dive.js?v=${V}" defer></script>
+<script src="dive.js?v=${V}" defer></script>
 </head>
 <body class="${file === 'index.html' ? 'home' : file.split(/[-.]/)[0]}">
 <a class="skip" href="#main">Skip to content</a>

@@ -1,6 +1,6 @@
-@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(fonts/bricolage-grotesque-latin-wdth-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
-@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Bricolage;font-weight:200 800;font-stretch:75% 100%;font-display:swap;src:url(bricolage-grotesque-latin-wdth-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:400;font-display:swap;src:url(assets/fonts/instrument-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Instrument Sans";font-weight:600;font-display:swap;src:url(assets/fonts/instrument-sans-latin-600-normal.woff2) format("woff2")}
 /* The colours follow the water: lagoon, open sea, deep sea */
 :root{--accent:#cf0;--on-accent:#0b0b0b;--display:Bricolage,"Arial Narrow",sans-serif;--ink:#04203a;--foam:#eefaf8;--shallow:#7fe5da;--lagoon:#22b8b8;--sea:#0a78a8;--blue:#064e86;--deep:#042a54;--night:#020f24;--pad:clamp(20px,5vw,84px)}
 *{box-sizing:border-box}html{scroll-behavior:smooth;background:var(--night)}

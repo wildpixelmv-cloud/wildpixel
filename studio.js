@@ -63,7 +63,7 @@ function check(c) { // tidy up and find mistakes before anything goes live
     if (p.video.trim() && !embed(p.video)) throw Object.assign(Error('Please use a YouTube or Vimeo link for the video.'), { at: `projects/${p.id}` });
     if (!p.slug) { const b = slugify(p.title); let s = b, n = 2; while (slugs.has(s)) s = `${b}-${n++}`; slugs.add(p.slug = s); }
   }
-  if (!c.text.site_url && location.protocol === 'https:') c.text.site_url = new URL('../', location.href).href;
+  if (!c.text.site_url && location.protocol === 'https:') c.text.site_url = new URL('./', location.href).href;
 }
 async function publish() {
   if (S.busy) return;
@@ -85,7 +85,7 @@ async function publish() {
       tree.push({ path: 'uploads/' + n, mode: '100644', type: 'blob', sha: f.sha });
     }
     status('Updating pages…');
-    const text = { ...Render.pages(c), 'content.json': JSON.stringify(c, null, 4) + '\n', '.nojekyll': '' };
+    const text = { ...Render.pages(c), 'content.json': JSON.stringify(c, null, 4) + '\n', '.nojekyll': '', 'studio/index.html': '<!DOCTYPE html><meta charset="utf-8"><meta name="robots" content="noindex"><meta http-equiv="refresh" content="0;url=../studio.html"><title>Wildpixel Studio</title><a href="../studio.html">Open the studio</a>\n' };
     for (const [path, content] of Object.entries(text)) tree.push({ path, mode: '100644', type: 'blob', content });
     const gone = new Set([...have].filter(p => /^project-[^/]+\.html$/.test(p) && !(p in text)));
     for (const n of used(JSON.parse(S.base))) if (!keep.has(n)) for (const p of ['uploads/' + n, 'uploads/' + small(n)]) if (have.has(p)) gone.add(p);
@@ -124,7 +124,7 @@ async function findLogin() { // ask GitHub first because it is always up to date
     const r = await fetch(`https://api.github.com/repos/${repo}/contents/login.json`, { cache: 'no-store', headers: { Accept: 'application/vnd.github.raw+json' } });
     if (r.ok) return await r.json(); if (r.status === 404) return null;
   } catch {}
-  try { const r = await fetch('../login.json', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
+  try { const r = await fetch('login.json', { cache: 'no-store' }); return r.ok ? await r.json() : null; } catch { return null; }
 }
 function weak(id, pass) {
   if (id.trim().length < 3) return 'Please use at least 3 letters for the ID.';
@@ -173,7 +173,7 @@ async function addFile(file, kind) {
   const big = await canvasBlob(pic, logo ? 800 : 2000, type, .86), sm = await canvasBlob(pic, logo ? 500 : 900, type, .82);
   pic.close(); put(n, big.blob); put(small(n), sm.blob); S.c.sizes[n] = big.size; return n;
 }
-const src = (n, s) => { const k = s ? small(n) : n; return S.files.get(k)?.url || '../uploads/' + encodeURIComponent(k); };
+const src = (n, s) => { const k = s ? small(n) : n; return S.files.get(k)?.url || 'uploads/' + encodeURIComponent(k); };
 // A photo published a moment ago may not be on the website yet, so take it from GitHub
 document.addEventListener('error', e => { const i = e.target; if (i.tagName === 'IMG' && !i.dataset.retry && i.src.includes('/uploads/')) { i.dataset.retry = 1; i.src = `https://raw.githubusercontent.com/${S.repo}/${S.head}/uploads/${i.src.split('/uploads/')[1]}`; } }, true);
 
@@ -216,14 +216,14 @@ function bar() {
 function draw() {
   if (!S.c) return login();
   const tab = TABS[location.hash.slice(1).split('/')[0]] ? location.hash.slice(1).split('/')[0] : 'projects';
-  app.innerHTML = `<header><strong>Wildpixel Studio</strong><a href="../index.html" target="_blank">View website</a>${btn('logout', 'Log out')}</header>
+  app.innerHTML = `<header><strong>Wildpixel Studio</strong><a href="index.html" target="_blank">View website</a>${btn('logout', 'Log out')}</header>
   <nav aria-label="Studio">${Object.entries(TABS).map(([k, n]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
   <main>${note()}${screen()}</main><div class="bar" hidden><p></p><button type="button" data-act="publish">Publish</button></div>`;
   bar();
 }
 function guess() { // works out the project name from the website address on GitHub Pages
   const m = location.hostname.match(/^([\w-]+)\.github\.io$/i); if (!m) return '';
-  const first = location.pathname.split('/').filter(Boolean); return `${m[1]}/${first.length > 1 && !/\.html$/.test(first[1]) ? first[0] : m[1] + '.github.io'}`;
+  const first = location.pathname.split('/').filter(Boolean); return `${m[1]}/${first[0] && !/\.html$/.test(first[0]) ? first[0] : m[1] + '.github.io'}`;
 }
 function login() {
   const byPass = S.login && !S.useKey;
