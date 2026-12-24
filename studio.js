@@ -11,7 +11,9 @@ const FIELDS = {
   'Contact details': [['email', 'Email', 'email'], ['phone', 'Phone and WhatsApp', '', 'Include the country code, for example +960.'], ['instagram', 'Instagram link', 'url', 'Leave a link empty to hide it.'], ['facebook', 'Facebook link', 'url'], ['tiktok', 'TikTok link', 'url'], ['linkedin', 'LinkedIn link', 'url']],
   'About': [['about_title', 'Heading'], ['about_text', 'Text', 'long', 'Leave an empty line to start a new paragraph.'], ['about_image', 'Photo', 'image']],
   'Contact section': [['contact_title', 'Heading'], ['contact_text', 'Text', 'long'], ['contact_button', 'WhatsApp button'], ['contact_button2', 'Email button']],
-  'Section headings': [['work_title', 'Projects heading'], ['work_text', 'Projects text (optional)', 'long'], ['work_all', 'Link to all projects', '', ''], ['services_title', 'Services heading'], ['services_image', 'Services picture', 'image', 'One strong photo. It changes shape for each service.'], ['services_mock', 'Words on the example website'], ['clients_title', 'Clients heading']],
+  'Section headings': [['work_title', 'Projects heading'], ['work_text', 'Projects text (optional)', 'long'], ['work_all', 'Link to all projects', '', ''], ['services_title', 'Services heading'], ['services_image', 'Shared services picture', 'image', 'Used for every service that has no photo of its own.'], ['services_mock', 'Words on the example website'], ['clients_title', 'Clients heading']],
+  'Water line': [['surface_image', 'Photo', 'image', 'A photo that is half above and half under the water works best. Remove it to hide this part.'], ['surface_text', 'Words on the photo']],
+  'Services page': [['services_page', 'Big heading'], ['services_page_text', 'Text under the heading', 'long'], ['services_points', 'Heading above each list'], ['services_ask', 'Button'], ['services_all', 'Link from the home page'], ['services_end', 'Line at the bottom']],
   'Menu and footer': [['nav_work', 'Projects link'], ['nav_services', 'Services link'], ['nav_about', 'About link'], ['nav_contact', 'Contact button'], ['footer', 'Footer']],
   'Brand and Google': [['site_name', 'Business name'], ['logo', 'Logo', 'logo', 'A PNG with a see-through background.'], ['accent', 'Main colour', 'color'], ['seo_title', 'Title in Google'], ['seo_text', 'Description in Google', 'long'], ['site_url', 'Website address', 'url', 'For example https://www.yourdomain.com. Used for link previews on WhatsApp and Facebook.']],
 };
@@ -20,7 +22,7 @@ const ONE = { projects: 'project', services: 'service', clients: 'client' };
 
 const S = { login: null, useKey: false, key: '', repo: '', branch: '', head: '', c: null, base: '', files: new Map(), busy: false, note: null };
 const mem = { get(s, k) { try { return s.getItem(k) || ''; } catch { return ''; } }, set(s, k, v) { try { v ? s.setItem(k, v) : s.removeItem(k); } catch {} } };
-const dirty = () => S.c && JSON.stringify(S.c) !== S.base;
+const dirty = () => S.c && (JSON.stringify(S.c) !== S.base || S.c.built !== Render.V); // also true when the design was updated
 
 /* ---------- Talking to GitHub ---------- */
 async function api(path, method = 'GET', body, raw) {
@@ -40,10 +42,10 @@ async function load() {
   const info = await api(''); S.branch = info.default_branch;
   S.head = (await api(`/git/ref/heads/${S.branch}`)).object.sha;
   S.c = JSON.parse(await api(`/contents/content.json?ref=${S.head}`, 'GET', null, true));
-  S.base = JSON.stringify(S.c);
+  S.base = JSON.stringify(S.c); Render.fill(S.c);
 }
 const b64 = blob => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(r.result.split(',')[1]); r.onerror = no; r.readAsDataURL(blob); });
-const used = c => { const f = new Set([c.text.logo, c.text.hero_image, c.text.hero_video, c.text.about_image, c.text.services_image]); c.projects.forEach(p => [p.cover, ...p.photos].forEach(x => f.add(x))); [...c.services, ...c.clients].forEach(x => f.add(x.image)); f.delete(''); f.delete(undefined); return f; };
+const used = c => { const f = new Set([c.text.logo, c.text.hero_image, c.text.hero_video, c.text.about_image, c.text.services_image, c.text.surface_image]); c.projects.forEach(p => [p.cover, ...p.photos].forEach(x => f.add(x))); [...c.services, ...c.clients].forEach(x => { f.add(x.image); f.add(x.video); }); f.delete(''); f.delete(undefined); return f; };
 const slugify = s => s.normalize('NFKD').toLowerCase().replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '-').slice(0, 60).replace(/^-+|-+$/g, '') || 'project';
 
 function check(c) { // tidy up and find mistakes before anything goes live
@@ -68,7 +70,7 @@ async function publish() {
   S.busy = true; const status = m => { const b = app.querySelector('.bar'); b.hidden = false; b.querySelector('p').textContent = m; b.querySelector('button').disabled = true; };
   app.querySelector('main').inert = app.querySelector('nav').inert = true;
   try {
-    const c = copy(S.c); check(c); status('Publishing…');
+    const c = copy(S.c); check(c); c.built = Render.V; status('Publishing…');
     const keep = used(c); for (const n of Object.keys(c.sizes)) if (!keep.has(n)) delete c.sizes[n];
     const head = (await api(`/git/ref/heads/${S.branch}`)).object.sha;
     if (head !== S.head) {
@@ -197,22 +199,26 @@ function screen() {
     const p = `${kind}.${x.id}.`, f = (k, ...a) => field(p + k, x[k] ?? '', [k, ...a]);
     return `<a class="back" href="#${kind}">Back to ${TABS[kind].toLowerCase()}</a><h1>${h(x.title || 'New ' + ONE[kind])}</h1><div class="edit">${f('title', 'Name')}${
       kind === 'projects' ? f('category', 'Type of work', '', 'For example: Drone photography, Video, Website.') + f('text', 'Description', 'long') + f('cover', 'Main photo', 'image') + f('video', 'Video link (optional)', '', 'A YouTube or Vimeo link. The video plays on the project page.') + f('hidden', 'Hide this project from the website', 'check')
-      : kind === 'services' ? f('text', 'Description', 'long') + field(p + 'look', Render.lookOf(x), ['look', 'How it is shown', 'look', 'What the picture turns into when someone chooses this service.'])
+      : kind === 'services' ? f('text', 'Short description', 'long', 'Shown on the home page and the services page.') + f('details', 'More text for the services page', 'long') + f('points', 'What the client gets', 'long', 'Write one thing on each line.') + f('image', 'Photo', 'image', 'If you leave this empty, the shared services picture is used.') + f('video', 'Video (optional)', 'video', 'A short MP4, up to 25 MB, such as 10 to 20 seconds. It plays without sound instead of the photo.') + field(p + 'look', Render.lookOf(x), ['look', 'How it is shown', 'look', 'What the picture turns into when someone chooses this service.'])
       : f('url', 'Website link (optional)') + f('image', 'Logo', 'logo', 'Use a light logo with a see-through background (PNG). It sits on black.')}</div>${
       kind === 'projects' ? `<section id="photos"><h2>More photos</h2><div class="drop"><label>Add photos<input type="file" multiple data-many="${x.id}" accept="image/jpeg,image/png,image/webp"></label><p id="progress" role="status">Choose several at once, or drop them here.</p></div>
       <ul class="photos">${x.photos.map((n, i) => `<li><img src="${h(src(n, true))}" alt="Photo ${i + 1}"><div>${i ? btn(`photo|${x.id}|${i}|up`, '←', '', `Move photo ${i + 1} earlier`) : ''}${i < x.photos.length - 1 ? btn(`photo|${x.id}|${i}|down`, '→', '', `Move photo ${i + 1} later`) : ''}${btn(`photo|${x.id}|${i}|cover`, 'Make main')}${btn(`photo|${x.id}|${i}|remove`, 'Delete', 'bad')}</div></li>`).join('')}</ul></section>` : ''}`;
   }
   return `<div class="row"><h1>${TABS[kind]}</h1><button type="button" data-act="add|${kind}">Add a ${ONE[kind]}</button></div>${S.c[kind].length ? '' : `<p class="empty">Nothing here yet. Add your first ${ONE[kind]}.</p>`}<ul class="list">${S.c[kind].map((y, i, all) => {
-    const pic = kind === 'services' ? '' : y.cover ?? y.image, info = kind === 'projects' ? [y.category, `${y.photos.length + (y.cover ? 1 : 0)} photos`, y.hidden ? 'hidden' : ''].filter(Boolean).join(', ') : (y.text ?? y.url ?? '').slice(0, 90);
-    return `<li><a href="#${kind}/${y.id}">${kind === 'services' ? '' : `<span class="thumb${kind === 'clients' ? ' logo' : ''}">${pic ? `<img src="${h(src(pic, true))}" alt="">` : ''}</span>`}<span><strong>${h(y.title || 'No name yet')}</strong><small>${h(info)}</small></span></a><div>${i ? btn(`move|${kind}|${i}|-1`, '↑', '', `Move ${y.title} up`) : ''}${i < all.length - 1 ? btn(`move|${kind}|${i}|1`, '↓', '', `Move ${y.title} down`) : ''}${btn(`delete|${kind}|${i}`, 'Delete', 'bad', `Delete ${y.title}`)}</div></li>`; }).join('')}</ul>`;
+    const pic = y.cover ?? y.image ?? '', info = kind === 'projects' ? [y.category, `${y.photos.length + (y.cover ? 1 : 0)} photos`, y.hidden ? 'hidden' : ''].filter(Boolean).join(', ') : (y.video ? 'With video. ' : '') + (y.text ?? y.url ?? '').slice(0, 90);
+    return `<li><a href="#${kind}/${y.id}"><span class="thumb${kind === 'clients' ? ' logo' : ''}">${pic ? `<img src="${h(src(pic, true))}" alt="">` : ''}</span><span><strong>${h(y.title || 'No name yet')}</strong><small>${h(info)}</small></span></a><div>${i ? btn(`move|${kind}|${i}|-1`, '↑', '', `Move ${y.title} up`) : ''}${i < all.length - 1 ? btn(`move|${kind}|${i}|1`, '↓', '', `Move ${y.title} down`) : ''}${btn(`delete|${kind}|${i}`, 'Delete', 'bad', `Delete ${y.title}`)}</div></li>`; }).join('')}</ul>`;
 }
-function bar() { const b = app.querySelector('.bar'); if (b && !S.busy) b.hidden = !dirty(); }
+function bar() {
+  const b = app.querySelector('.bar'); if (!b || S.busy) return;
+  b.hidden = !dirty();
+  b.querySelector('p').textContent = JSON.stringify(S.c) !== S.base ? 'You have changes that are not on the website yet.' : 'The website design was updated. Press the button to show it.';
+}
 function draw() {
   if (!S.c) return login();
   const tab = TABS[location.hash.slice(1).split('/')[0]] ? location.hash.slice(1).split('/')[0] : 'projects';
   app.innerHTML = `<header><strong>Wildpixel Studio</strong><a href="../index.html" target="_blank">View website</a>${btn('logout', 'Log out')}</header>
   <nav aria-label="Studio">${Object.entries(TABS).map(([k, n]) => `<a href="#${k}"${k === tab ? ' aria-current="page"' : ''}>${n}</a>`).join('')}</nav>
-  <main>${note()}${screen()}</main><div class="bar" hidden><p>You have changes that are not on the website yet.</p><button type="button" data-act="publish">Publish</button></div>`;
+  <main>${note()}${screen()}</main><div class="bar" hidden><p></p><button type="button" data-act="publish">Publish</button></div>`;
   bar();
 }
 function guess() { // works out the project name from the website address on GitHub Pages
@@ -294,7 +300,7 @@ app.addEventListener('click', e => {
     const f = document.getElementById('acc').elements; f.pass.value = f.again.value = n; const see = app.querySelector('[data-see]'); see.checked = true; f.pass.type = f.again.type = 'text'; f.pass.select(); return;
   }
   if (act === 'logout') { if (dirty() && !confirm('You have changes that are not published. Log out and lose them?')) return; mem.set(localStorage, 'wp_key', ''); mem.set(sessionStorage, 'wp_key', ''); S.c = null; S.key = ''; S.byKey = S.useKey = false; S.files.clear(); return login(); }
-  if (act === 'add') { const x = { id: newId(), title: '', ...(a === 'projects' ? { slug: '', category: '', text: '', cover: '', photos: [], video: '', hidden: false } : a === 'services' ? { text: '', look: 'photo' } : { image: '', url: '' }) }; a === 'projects' ? S.c[a].unshift(x) : S.c[a].push(x); location.hash = `${a}/${x.id}`; return; }
+  if (act === 'add') { const x = { id: newId(), title: '', ...(a === 'projects' ? { slug: '', category: '', text: '', cover: '', photos: [], video: '', hidden: false } : a === 'services' ? { text: '', details: '', points: '', image: '', video: '', look: 'photo' } : { image: '', url: '' }) }; a === 'projects' ? S.c[a].unshift(x) : S.c[a].push(x); location.hash = `${a}/${x.id}`; return; }
   if (act === 'delete') { if (!confirm(`Delete ${S.c[a][i].title || 'this ' + ONE[a]}? It goes from the website when you publish.`)) return; S.c[a].splice(i, 1); }
   if (act === 'move') { const l = S.c[a], k = +i + +j; [l[i], l[k]] = [l[k], l[i]]; }
   if (act === 'clear') { const [o, p] = at(a); o[p] = ''; }
