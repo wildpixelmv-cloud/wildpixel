@@ -12,7 +12,7 @@
         "hero_title": "Capturing the soul of the islands",
         "hero_text": "Photos, video, drone shoots and websites for guesthouses, resorts and travel brands.",
         "hero_button": "See our projects",
-        "hero_image": "hero.jpg",
+        "hero_image": "20261224-15d43e72d217.jpg",
         "hero_video": "",
         "work_title": "Projects",
         "work_text": "",
@@ -164,10 +164,6 @@
             216,
             302
         ],
-        "hero.jpg": [
-            1808,
-            1026
-        ],
         "lagoon-1.jpg": [
             919,
             951
@@ -211,6 +207,10 @@
         "20261223-43631b72aa53.jpg": [
             2000,
             1333
+        ],
+        "20261224-15d43e72d217.jpg": [
+            2000,
+            1500
         ]
     },
     "built": "6"
