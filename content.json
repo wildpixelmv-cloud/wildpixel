@@ -35,40 +35,58 @@
         "contact_button2": "Send by email",
         "site_url": "https://wildpixelmv-cloud.github.io/wildpixel/",
         "services_image": "lagoon-1.jpg",
-        "services_mock": "Your island, online"
+        "services_mock": "Your island, online",
+        "services_page": "What we do",
+        "services_page_text": "Choose one service, or let us do everything together.",
+        "services_points": "What you get",
+        "services_ask": "Ask about this",
+        "services_all": "All services",
+        "services_end": "Not sure what you need?",
+        "surface_image": "20261223-43631b72aa53.jpg",
+        "surface_text": "We work above the water, and under it."
     },
     "services": [
         {
             "id": "s1",
             "title": "Commercial photography",
             "text": "Photos for campaigns, product launches and editorial features.",
-            "look": "photo"
+            "look": "photo",
+            "details": "We plan the location, style the shots and edit the final pictures, so your brand looks the same everywhere.",
+            "points": "Shoot planning and location advice\nStyled product, room and food photos\nEdited pictures for web and social media"
         },
         {
             "id": "s2",
             "title": "Cinematic video",
             "text": "Short films, documentaries and brand videos.",
             "look": "video",
-            "image": "20261223-7ae0c223302d.jpg"
+            "image": "20261223-7ae0c223302d.jpg",
+            "details": "We take your film from the first idea to the final cut.",
+            "points": "Concept and shot plan\nFilming, drone footage and interviews\nEditing, colour and music\nVersions for your website and social media"
         },
         {
             "id": "s3",
             "title": "Aerial drone shoots",
             "text": "4K drone video and photography.",
-            "look": "drone"
+            "look": "drone",
+            "details": "See your island, resort or boat the way guests see it from the seaplane.",
+            "points": "4K drone video\nHigh-resolution aerial photos\nTop-down shots of beaches, reefs and lagoons"
         },
         {
             "id": "s4",
             "title": "Digital management",
             "text": "Social media planning, content and audience engagement.",
             "look": "social",
-            "image": "20261223-43631b72aa53.jpg"
+            "image": "20261223-43631b72aa53.jpg",
+            "details": "We keep your pages active and looking like one brand.",
+            "points": "Monthly content plan\nPhotos and short videos\nBranded posts and captions\nScheduled publishing"
         },
         {
             "id": "s5",
             "title": "Website building and hosting",
             "text": "We design and build your website, then host it and keep it online.",
-            "look": "website"
+            "look": "website",
+            "details": "A website that shows your place well and is easy for you to change.",
+            "points": "Design that fits your brand\nWorks well on phones\nHosting and support\nYour own photos and video on it"
         }
     ],
     "clients": [
@@ -194,5 +212,6 @@
             2000,
             1333
         ]
-    }
+    },
+    "built": "5"
 }
